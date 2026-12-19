@@ -31,6 +31,7 @@ export const subscriptionSchema = z.object({
   logo: z.string().optional(),
   logoUrl: z.string().optional(),
   icon: z.string().optional(),
+  domain: z.string().optional(),
   color: z.string().default("#ffffff"),
 });
 

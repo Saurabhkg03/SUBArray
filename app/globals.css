@@ -11,6 +11,10 @@
   --nav-active: #3a3a3a;
   --accent: #ffffff;
   --accent-ink: #0a0a0a;
+  --brand: #34d399;
+  --brand-soft: rgba(52, 211, 153, 0.12);
+  --brand-border: rgba(52, 211, 153, 0.32);
+  --brand-ink: #062118;
   --sidebar-bg: #0b0b0b;
   --danger: #ff6b6b;
   --danger-bg: rgba(255, 107, 107, 0.14);
@@ -48,6 +52,10 @@ html.theme-light {
   --nav-active: #e2e2dc;
   --accent: #111111;
   --accent-ink: #ffffff;
+  --brand: #059669;
+  --brand-soft: rgba(5, 150, 105, 0.1);
+  --brand-border: rgba(5, 150, 105, 0.28);
+  --brand-ink: #ffffff;
   --sidebar-bg: #eeeeea;
   --danger: #dc2626;
   --danger-bg: rgba(220, 38, 38, 0.1);
@@ -252,7 +260,7 @@ html.theme-dark[data-bg="subtle"] .app-shell {
 }
 
 .side-nav-item.active {
-  color: var(--text);
+  color: var(--brand);
 }
 
 .side-nav-bg {
@@ -286,8 +294,9 @@ html.theme-dark[data-bg="subtle"] .app-shell {
 }
 
 .nav-badge-accent {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--brand-border);
 }
 
 .sidebar-add-wrap {
@@ -516,7 +525,7 @@ html.theme-dark[data-bg="subtle"] .app-shell {
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--brand);
 }
 
 .group-eyebrow {
@@ -597,12 +606,12 @@ html.theme-dark[data-bg="subtle"] .app-shell {
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
-  transition: color 0.15s;
+  color: var(--brand);
+  transition: opacity 0.15s;
 }
 
 .text-link:hover {
-  color: var(--text);
+  opacity: 0.8;
 }
 
 /* ==================== BUTTONS ==================== */
@@ -743,13 +752,14 @@ html.theme-dark[data-bg="subtle"] .app-shell {
 }
 
 .service-logo-custom-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  border-radius: 6px;
 }
 
 html.theme-light .service-logo-icon-img {
-  filter: brightness(0.15);
+  filter: none;
 }
 
 .service-logo-glyph {
@@ -804,7 +814,8 @@ html.theme-light .service-logo-icon-img {
 }
 
 .hero-overview-card {
-  background: var(--surface);
+  background: radial-gradient(circle at 92% -10%, var(--brand-soft) 0%, transparent 48%),
+    var(--surface);
   border: 1px solid var(--border);
   border-radius: 28px;
   padding: 28px 30px;
@@ -893,7 +904,9 @@ html.theme-light .service-logo-icon-img {
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: var(--surface-3);
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--brand-border);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1499,9 +1512,9 @@ html.theme-light .service-logo-icon-img {
 }
 
 .cat-chip.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand-border);
 }
 
 .catalog-section-head {
@@ -1540,7 +1553,7 @@ html.theme-light .service-logo-icon-img {
 
 .catalog-card:hover {
   transform: translateY(-2px);
-  border-color: var(--border-strong);
+  border-color: var(--brand-border);
   background: var(--surface-2);
 }
 
@@ -2196,7 +2209,7 @@ html.theme-light .service-logo-icon-img {
 }
 
 .cal-day-cell.is-selected {
-  border-color: var(--accent);
+  border-color: var(--brand);
   background: var(--surface-3);
 }
 
@@ -2211,8 +2224,8 @@ html.theme-light .service-logo-icon-img {
 }
 
 .cal-day-cell.is-today .cal-day-num {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--brand);
+  color: var(--brand-ink);
 }
 
 .cal-day-events-desktop {
@@ -3361,7 +3374,7 @@ html.theme-light .service-logo-icon-img {
   }
 
   .bottom-nav-item.active {
-    color: var(--text);
+    color: var(--brand);
   }
 
   .bottom-nav-bg {

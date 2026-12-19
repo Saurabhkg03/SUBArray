@@ -35,6 +35,7 @@ export function generateSubscriptionEvents(
       logo: sub.logo,
       logoUrl: sub.logoUrl,
       icon: sub.icon,
+      domain: sub.domain,
       planName: sub.planName,
     });
   };

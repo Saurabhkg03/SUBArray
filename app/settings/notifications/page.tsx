@@ -310,6 +310,7 @@ export default function NotificationSettingsPage() {
                   logo={sub.logo}
                   logoUrl={sub.logoUrl}
                   icon={sub.icon}
+                  domain={sub.domain}
                   color={sub.color}
                   size="sm"
                 />

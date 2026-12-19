@@ -267,6 +267,7 @@ export default function SubscriptionsPage() {
                         logo={sub.logo}
                         logoUrl={sub.logoUrl}
                         icon={sub.icon}
+                        domain={sub.domain}
                         color={sub.color}
                         size="lg"
                       />
@@ -397,6 +398,7 @@ export default function SubscriptionsPage() {
                     logo={sub.logo}
                     logoUrl={sub.logoUrl}
                     icon={sub.icon}
+                    domain={sub.domain}
                     color={sub.color}
                     size="sm"
                   />

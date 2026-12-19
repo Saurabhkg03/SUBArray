@@ -2,13 +2,25 @@ export function cn(...classes: Array<string | false | null | undefined>): string
   return classes.filter(Boolean).join(" ");
 }
 
+export function faviconUrl(domain?: string, size = 128): string {
+  if (!domain) return "";
+  const clean = domain
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0];
+  if (!clean || !clean.includes(".")) return "";
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(clean)}&sz=${size}`;
+}
+
 export function iconUrl(icon?: string): string {
   if (!icon) return "";
   if (icon.startsWith("http") || icon.startsWith("data:")) return icon;
   if (icon.includes(":")) {
-    return `https://api.iconify.design/${icon.replace(":", "/")}.svg?color=%23ffffff`;
+    return `https://api.iconify.design/${icon.replace(":", "/")}.svg`;
   }
-  return `https://cdn.simpleicons.org/${icon}/ffffff`;
+  return `https://cdn.simpleicons.org/${icon}`;
 }
 
 export function stripUndefined<T extends Record<string, unknown>>(obj: T): Partial<T> {

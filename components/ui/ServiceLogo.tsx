@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { cn, iconUrl } from "@/lib/utils";
+import { cn, faviconUrl, iconUrl } from "@/lib/utils";
 
 interface ServiceLogoProps {
   name?: string;
   logo?: string;
   logoUrl?: string;
   icon?: string;
+  domain?: string;
   color?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
@@ -18,26 +19,42 @@ export function ServiceLogo({
   logo,
   logoUrl,
   icon,
-  color = "#ffffff",
+  domain,
+  color = "#34d399",
   size = "md",
   className,
 }: ServiceLogoProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [step, setStep] = useState(0);
 
-  const src = logoUrl || (!imgFailed ? iconUrl(icon) : "");
+  const candidates: { src: string; mode: "full" | "contain" }[] = [];
+  if (logoUrl) candidates.push({ src: logoUrl, mode: "full" });
+  if (domain) {
+    const fav = faviconUrl(domain, 128);
+    if (fav) candidates.push({ src: fav, mode: "full" });
+  }
+  if (icon) {
+    const ic = iconUrl(icon);
+    if (ic) candidates.push({ src: ic, mode: "contain" });
+  }
+
+  const current = candidates[step];
   const fallback = (logo || (name || "S").slice(0, 1)).toUpperCase();
   const isNeutral =
     color.toLowerCase() === "#ffffff" ||
     color.toLowerCase() === "#fff" ||
     color.toLowerCase() === "white";
 
-  const background = logoUrl
-    ? "#1f1f1f"
+  const background = current?.mode === "full"
+    ? "#ffffff"
     : isNeutral
-    ? "#262626"
-    : `${color}20`;
+    ? "#242426"
+    : `${color}22`;
 
-  const ringColor = isNeutral ? "rgba(255,255,255,0.14)" : `${color}45`;
+  const ringColor = current?.mode === "full"
+    ? "rgba(255,255,255,0.12)"
+    : isNeutral
+    ? "rgba(255,255,255,0.12)"
+    : `${color}45`;
 
   return (
     <div
@@ -49,12 +66,16 @@ export function ServiceLogo({
       }}
       aria-hidden="true"
     >
-      {src && !imgFailed ? (
+      {current ? (
         <img
-          src={src}
+          src={current.src}
           alt={name || ""}
-          className={logoUrl ? "service-logo-custom-img" : "service-logo-icon-img"}
-          onError={() => setImgFailed(true)}
+          className={
+            current.mode === "full"
+              ? "service-logo-custom-img"
+              : "service-logo-icon-img"
+          }
+          onError={() => setStep((s) => s + 1)}
           loading="lazy"
         />
       ) : (

@@ -81,6 +81,7 @@ export default function NewSubscriptionPage() {
       category: svc.category,
       logo: svc.logo,
       icon: svc.icon,
+      domain: svc.domain,
       color: svc.color,
       price: svc.defaultPrice,
       billingCycle: svc.defaultCycle || "monthly",
@@ -188,6 +189,7 @@ export default function NewSubscriptionPage() {
                     name={svc.name}
                     logo={svc.logo}
                     icon={svc.icon}
+                    domain={svc.domain}
                     color={svc.color}
                     size="md"
                   />

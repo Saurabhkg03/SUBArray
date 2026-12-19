@@ -40,6 +40,7 @@ export interface Subscription {
   logoUrl?: string; // Uploaded custom image URL (Firebase Storage or offline data URL)
   logoPendingUpload?: boolean;
   icon?: string; // SimpleIcons slug or Iconify prefix:name
+  domain?: string; // Website domain for crisp full-color app icons
   color: string;
   category: string;
   planName?: string;
@@ -167,6 +168,7 @@ export interface CalendarEvent {
   logo?: string;
   logoUrl?: string;
   icon?: string;
+  domain?: string;
   planName?: string;
 }
 
@@ -175,7 +177,8 @@ export interface CatalogService {
   category: string;
   logo: string;
   color: string;
-  icon: string;
+  icon?: string;
+  domain: string;
   defaultPrice?: number;
   defaultCycle?: BillingCycle;
   defaultPlan?: string;

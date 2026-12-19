@@ -109,7 +109,8 @@ export function SubscriptionForm({
       logo: initial?.logo || "",
       logoUrl: initial?.logoUrl || "",
       icon: initial?.icon || "",
-      color: initial?.color || "#ffffff",
+      domain: initial?.domain || "",
+      color: initial?.color || "#34d399",
     },
   });
 
@@ -126,6 +127,7 @@ export function SubscriptionForm({
   const logo = watch("logo");
   const logoUrl = watch("logoUrl");
   const icon = watch("icon");
+  const domain = watch("domain");
   const color = watch("color");
 
   const handleAutoCalculateRenewal = () => {
@@ -213,7 +215,8 @@ export function SubscriptionForm({
       logoUrl: values.logoUrl || undefined,
       logoPendingUpload,
       icon: values.icon || undefined,
-      color: values.color || "#ffffff",
+      domain: values.domain?.trim() || undefined,
+      color: values.color || "#34d399",
       isDemo: initial?.isDemo || false,
       lastPaidDate: initial?.lastPaidDate,
       createdAt: initial?.createdAt || now,
@@ -242,6 +245,7 @@ export function SubscriptionForm({
             logo={logo}
             logoUrl={logoUrl}
             icon={icon}
+            domain={domain}
             color={color}
             size="lg"
           />
@@ -314,12 +318,25 @@ export function SubscriptionForm({
           </label>
         </div>
 
-        <label className="form-field">
-          <span>
-            Plan name <small>optional</small>
-          </span>
-          <input {...register("planName")} placeholder="e.g. Standard, Pro, Family" />
-        </label>
+        <div className="form-grid-2">
+          <label className="form-field">
+            <span>
+              Plan name <small>optional</small>
+            </span>
+            <input {...register("planName")} placeholder="e.g. Standard, Pro, Family" />
+          </label>
+
+          <label className="form-field">
+            <span>
+              Website for icon <small>optional</small>
+            </span>
+            <input
+              {...register("domain")}
+              placeholder="e.g. netflix.com, notion.so"
+              autoComplete="off"
+            />
+          </label>
+        </div>
       </div>
 
       {/* 2. Price & Currency */}

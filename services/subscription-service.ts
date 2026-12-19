@@ -38,6 +38,7 @@ export function normalizeSubscriptionRecord(
     logoUrl: raw.logoUrl ? String(raw.logoUrl) : undefined,
     logoPendingUpload: Boolean(raw.logoPendingUpload),
     icon: raw.icon ? String(raw.icon) : undefined,
+    domain: raw.domain ? String(raw.domain) : undefined,
     color: String(raw.color || "#ffffff"),
     category: String(raw.category || "Other"),
     planName: raw.planName ? String(raw.planName) : undefined,

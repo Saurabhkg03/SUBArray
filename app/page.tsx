@@ -272,6 +272,7 @@ export default function HomePage() {
                     logo={s.logo}
                     logoUrl={s.logoUrl}
                     icon={s.icon}
+                    domain={s.domain}
                     color={s.color}
                     size="sm"
                   />
@@ -347,6 +348,7 @@ export default function HomePage() {
                     logo={sub.logo}
                     logoUrl={sub.logoUrl}
                     icon={sub.icon}
+                    domain={sub.domain}
                     color={sub.color}
                     size="sm"
                   />

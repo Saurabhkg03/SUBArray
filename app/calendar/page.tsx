@@ -185,6 +185,7 @@ export default function CalendarPage() {
               logo={ev.logo}
               logoUrl={ev.logoUrl}
               icon={ev.icon}
+              domain={ev.domain}
               color={ev.color}
               size="sm"
             />
