@@ -12,9 +12,18 @@
   --accent: #ffffff;
   --accent-ink: #0a0a0a;
   --brand: #34d399;
-  --brand-soft: rgba(52, 211, 153, 0.12);
-  --brand-border: rgba(52, 211, 153, 0.32);
+  --brand-soft: rgba(52, 211, 153, 0.14);
+  --brand-border: rgba(52, 211, 153, 0.34);
   --brand-ink: #062118;
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.14);
+  --violet-border: rgba(167, 139, 250, 0.34);
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.14);
+  --sky-border: rgba(56, 189, 248, 0.34);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.14);
+  --rose-border: rgba(251, 113, 133, 0.34);
   --sidebar-bg: #0b0b0b;
   --danger: #ff6b6b;
   --danger-bg: rgba(255, 107, 107, 0.14);
@@ -56,6 +65,15 @@ html.theme-light {
   --brand-soft: rgba(5, 150, 105, 0.1);
   --brand-border: rgba(5, 150, 105, 0.28);
   --brand-ink: #ffffff;
+  --violet: #7c3aed;
+  --violet-soft: rgba(124, 58, 237, 0.1);
+  --violet-border: rgba(124, 58, 237, 0.28);
+  --sky: #0284c7;
+  --sky-soft: rgba(2, 132, 199, 0.1);
+  --sky-border: rgba(2, 132, 199, 0.28);
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.1);
+  --rose-border: rgba(225, 29, 72, 0.28);
   --sidebar-bg: #eeeeea;
   --danger: #dc2626;
   --danger-bg: rgba(220, 38, 38, 0.1);
@@ -814,7 +832,9 @@ html.theme-light .service-logo-icon-img {
 }
 
 .hero-overview-card {
-  background: radial-gradient(circle at 92% -10%, var(--brand-soft) 0%, transparent 48%),
+  background:
+    radial-gradient(circle at 92% -10%, var(--violet-soft) 0%, transparent 45%),
+    radial-gradient(circle at 8% 110%, var(--brand-soft) 0%, transparent 42%),
     var(--surface);
   border: 1px solid var(--border);
   border-radius: 28px;
@@ -904,12 +924,16 @@ html.theme-light .service-logo-icon-img {
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  border: 1px solid var(--brand-border);
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid rgba(245, 158, 11, 0.34);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.coming-up-card .card-eyebrow {
+  color: var(--amber);
 }
 
 .coming-up-body {
@@ -956,8 +980,30 @@ html.theme-light .service-logo-icon-img {
 
 .shortcut-card:hover {
   transform: translateY(-2px);
-  border-color: var(--border-strong);
+  border-color: var(--violet-border);
   background: var(--surface-2);
+}
+
+.shortcut-card {
+  background: radial-gradient(circle at 95% 0%, var(--violet-soft) 0%, transparent 50%),
+    var(--surface);
+}
+
+.shortcut-card .card-eyebrow {
+  color: var(--violet);
+}
+
+.shortcut-card-calendar {
+  background: radial-gradient(circle at 95% 0%, var(--sky-soft) 0%, transparent 50%),
+    var(--surface);
+}
+
+.shortcut-card-calendar:hover {
+  border-color: var(--sky-border);
+}
+
+.shortcut-card-calendar .card-eyebrow {
+  color: var(--sky);
 }
 
 .shortcut-top-row {
@@ -1041,8 +1087,12 @@ html.theme-light .service-logo-icon-img {
   padding-bottom: 5px;
 }
 
-.home-upcoming-section {
-  margin-top: 12px;
+.home-upcoming-section .card-eyebrow {
+  color: var(--rose);
+}
+
+.home-upcoming-section .text-link {
+  color: var(--sky);
 }
 
 .list-surface {
@@ -2298,6 +2348,10 @@ html.theme-light .service-logo-icon-img {
   top: 20px;
 }
 
+.cal-side-panel .card-eyebrow {
+  color: var(--sky);
+}
+
 .cal-side-panel h2 {
   margin: 6px 0 4px;
   font-size: 21px;
@@ -2483,6 +2537,14 @@ html.theme-light .service-logo-icon-img {
   border: 1px solid var(--border);
 }
 
+.stat-card:first-child svg {
+  color: var(--amber);
+}
+
+.stat-card:last-child svg {
+  color: var(--sky);
+}
+
 .stat-card strong {
   display: block;
   font-size: 24px;
@@ -2594,6 +2656,26 @@ html.theme-light .service-logo-icon-img {
   display: flex;
   flex-direction: column;
   gap: 22px;
+}
+
+.settings-col:first-child .settings-section:nth-child(1) .card-eyebrow {
+  color: var(--violet);
+}
+
+.settings-col:first-child .settings-section:nth-child(2) .card-eyebrow {
+  color: var(--brand);
+}
+
+.settings-col:first-child .settings-section:nth-child(3) .card-eyebrow {
+  color: var(--sky);
+}
+
+.settings-col:last-child .settings-section:nth-child(1) .card-eyebrow {
+  color: var(--rose);
+}
+
+.settings-col:last-child .settings-section:nth-child(2) .card-eyebrow {
+  color: var(--amber);
 }
 
 .settings-section {
