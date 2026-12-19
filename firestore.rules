@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if owns(uid);
+
+      match /profile/{docId} {
+        allow read, write: if owns(uid);
+      }
+
+      match /dashboardSettings/{docId} {
+        allow read, write: if owns(uid);
+      }
+
+      match /notificationSettings/{docId} {
+        allow read, write: if owns(uid);
+      }
+
+      match /subscriptions/{subscriptionId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && request.resource.data.userId == uid;
+        allow update: if owns(uid)
+          && resource.data.userId == uid
+          && request.resource.data.userId == uid;
+        allow delete: if owns(uid) && resource.data.userId == uid;
+      }
+
+      match /renewalHistory/{renewalId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && request.resource.data.userId == uid;
+        allow update, delete: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && request.resource.data.userId == uid;
+        allow delete: if owns(uid);
+      }
+
+      match /notificationSchedules/{scheduleId} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid)
+          && request.resource.data.userId == uid
+          && request.resource.data.status == 'pending';
+        allow delete: if owns(uid);
+      }
+
+      // Logs are written strictly by trusted Cloud Functions
+      match /notificationLogs/{logId} {
+        allow read: if owns(uid);
+        allow write: if false;
+      }
+    }
+  }
+}

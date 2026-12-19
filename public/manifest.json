@@ -1,0 +1,37 @@
+{
+  "name": "Subarray — Subscription Tracker",
+  "short_name": "Subarray",
+  "description": "Manually track subscriptions, start dates, renewals, expiries, and reminders.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add subscription",
+      "url": "/subscriptions/new",
+      "description": "Add a new subscription manually"
+    },
+    {
+      "name": "Calendar",
+      "url": "/calendar",
+      "description": "View start, renewal, and expiry dates"
+    }
+  ]
+}
