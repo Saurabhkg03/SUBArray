@@ -98,6 +98,11 @@ button:disabled {
   cursor: not-allowed;
 }
 
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -105,6 +110,24 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.bottom-nav-item:focus,
+.bottom-nav-item:focus-visible,
+.mobile-fab:focus,
+.mobile-fab:focus-visible,
+.side-nav-item:focus,
+.side-nav-item:focus-visible {
+  outline: none;
+}
+
+.bottom-nav-item:focus-visible,
+.side-nav-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
+.mobile-fab:focus-visible {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
 .sr-only {
@@ -3332,6 +3355,9 @@ html.theme-light .service-logo-icon-img {
     display: grid;
     place-items: center;
     color: var(--text-secondary);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .bottom-nav-item.active {

@@ -48,7 +48,7 @@ export const SERVICES_CATALOG: CatalogService[] = [
   { name: "Tidal", category: "Music & Audio", logo: "T", color: "#ffffff", icon: "tidal", defaultPrice: 299, defaultCycle: "monthly", defaultPlan: "Individual" },
 
   // AI Tools
-  { name: "ChatGPT Plus", category: "AI Tools", logo: "✳", color: "#10a37f", icon: "openai", defaultPrice: 1999, defaultCycle: "monthly", defaultPlan: "Plus" },
+  { name: "ChatGPT Plus", category: "AI Tools", logo: "✳", color: "#10a37f", icon: "", defaultPrice: 1999, defaultCycle: "monthly", defaultPlan: "Plus" },
   { name: "Google AI Pro", category: "AI Tools", logo: "G", color: "#8ab4f8", icon: "googlegemini", defaultPrice: 1999, defaultCycle: "yearly", defaultPlan: "AI Pro" },
   { name: "Claude Pro", category: "AI Tools", logo: "✦", color: "#d97757", icon: "anthropic", defaultPrice: 1999, defaultCycle: "monthly", defaultPlan: "Pro" },
   { name: "Perplexity Pro", category: "AI Tools", logo: "P", color: "#20b2aa", icon: "perplexity", defaultPrice: 1699, defaultCycle: "monthly", defaultPlan: "Pro" },
@@ -92,12 +92,12 @@ export const SERVICES_CATALOG: CatalogService[] = [
   // Education
   { name: "Coursera Plus", category: "Education", logo: "C", color: "#0056d2", icon: "coursera", defaultPrice: 4999, defaultCycle: "monthly", defaultPlan: "Plus" },
   { name: "Duolingo Super", category: "Education", logo: "D", color: "#58cc02", icon: "duolingo", defaultPrice: 299, defaultCycle: "monthly", defaultPlan: "Super" },
-  { name: "Brilliant", category: "Education", logo: "B", color: "#ffffff", icon: "brilliant", defaultPrice: 899, defaultCycle: "monthly", defaultPlan: "Annual" },
+  { name: "Brilliant", category: "Education", logo: "B", color: "#ffffff", icon: "", defaultPrice: 899, defaultCycle: "monthly", defaultPlan: "Annual" },
 
   // Health & Fitness
   { name: "Strava", category: "Health & Fitness", logo: "S", color: "#fc4c02", icon: "strava", defaultPrice: 249, defaultCycle: "monthly", defaultPlan: "Subscriber" },
   { name: "Headspace", category: "Health & Fitness", logo: "H", color: "#f47d31", icon: "headspace", defaultPrice: 499, defaultCycle: "monthly", defaultPlan: "Annual" },
-  { name: "Cult.fit", category: "Health & Fitness", logo: "CF", color: "#ff3278", icon: "cultfit", defaultPrice: 1499, defaultCycle: "monthly", defaultPlan: "Elite" },
+  { name: "Cult.fit", category: "Health & Fitness", logo: "CF", color: "#ff3278", icon: "", defaultPrice: 1499, defaultCycle: "monthly", defaultPlan: "Elite" },
 ];
 
 export function buildDemoSubscriptions(userId: string): Subscription[] {
@@ -198,7 +198,7 @@ export function buildDemoSubscriptions(userId: string): Subscription[] {
       renewalType: "recurring",
       status: "active",
       logo: "✳",
-      icon: "openai",
+      icon: "",
       color: "#10a37f",
       isFreeTrial: false,
       reminderSettings: { enabled: true, daysBefore: [7, 3, 1], onEventDate: true },
