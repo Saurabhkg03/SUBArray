@@ -37,7 +37,7 @@ import {
   subscribeToProfileSettings,
 } from "@/services/settings-service";
 import { buildDemoSubscriptions } from "@/data/services-catalogue";
-import { advanceByCycle, todayISO } from "@/lib/calculations/dates";
+import { advanceByCycle, formatDateISO, todayISO } from "@/lib/calculations/dates";
 import { ToastStack, type ToastMessage } from "@/components/ui/ToastStack";
 
 export type SyncState = "setup" | "connecting" | "synced" | "syncing" | "offline" | "error";
@@ -225,7 +225,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!authReady || !user || !isFirebaseConfigured) return;
 
     setLoadingSubscriptions(true);
-    setSyncState(isOnline ? "syncing" : "offline");
+    setSyncState(navigator.onLine ? "syncing" : "offline");
 
     const unsubSubs = subscribeToSubscriptions(
       user.uid,
@@ -267,7 +267,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubDashboard();
       unsubNotif();
     };
-  }, [authReady, user, isOnline]);
+  }, [authReady, user]);
 
   // Keep syncState responsive to network drops
   useEffect(() => {
@@ -453,10 +453,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const unreadReminderCount = useMemo(() => {
     const now = new Date();
-    const limit = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
-      .toISOString()
-      .slice(0, 10);
-    const today = now.toISOString().slice(0, 10);
+    const limit = formatDateISO(
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
+    );
+    const today = formatDateISO(now);
     return subscriptions.filter(
       (s) =>
         s.status === "active" &&

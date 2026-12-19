@@ -24,7 +24,8 @@ export function subscribeToRenewalHistory(
     where("subscriptionId", "==", subscriptionId),
     orderBy("createdAt", "desc")
   );
-  return onSnapshot(
+  let fallbackUnsub: Unsubscribe | undefined;
+  const primaryUnsub = onSnapshot(
     q,
     (snapshot) => {
       const items = snapshot.docs.map((d) => {
@@ -35,8 +36,12 @@ export function subscribeToRenewalHistory(
     },
     () => {
       // Fallback without compound index if index is not deployed yet
-      const fallbackQ = query(renewalHistoryCol(uid), where("subscriptionId", "==", subscriptionId));
-      onSnapshot(fallbackQ, (snapshot) => {
+      const fallbackQ = query(
+        renewalHistoryCol(uid),
+        where("subscriptionId", "==", subscriptionId)
+      );
+      fallbackUnsub?.();
+      fallbackUnsub = onSnapshot(fallbackQ, (snapshot) => {
         const items = snapshot.docs
           .map((d) => ({ ...serializeTimestamps<RenewalHistory>(d.data()), id: d.id }))
           .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
@@ -44,6 +49,10 @@ export function subscribeToRenewalHistory(
       });
     }
   );
+  return () => {
+    primaryUnsub();
+    fallbackUnsub?.();
+  };
 }
 
 export async function recordRenewalEvent(
