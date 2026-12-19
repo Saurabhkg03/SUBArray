@@ -23,7 +23,7 @@
   --radius-md: 18px;
   --radius-sm: 12px;
   --sidebar-w: 248px;
-  --font: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
+  --font: "Manrope", system-ui, -apple-system, sans-serif;
 }
 
 html.theme-dark[data-bg="subtle"] {
