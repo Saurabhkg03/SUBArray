@@ -125,6 +125,8 @@ function buildDesiredSchedules(uid: string, sub: Subscription): NotificationSche
   return schedules;
 }
 
+const BATCH_LIMIT = 450;
+
 /**
  * Replaces obsolete pending schedules for a subscription with idempotent schedules
  * keyed by `{subId}__{eventType}__{eventDate}__d{daysBefore}`.
@@ -142,24 +144,48 @@ export async function syncSubscriptionSchedules(
     where("subscriptionId", "==", sub.id)
   );
   const existingSnap = await getDocs(q);
-  const batch = writeBatch(db);
+  const existingMap = new Map(existingSnap.docs.map((d) => [d.id, d.data()]));
+
+  const ops: Array<
+    | { kind: "delete"; ref: ReturnType<typeof doc> }
+    | { kind: "set"; ref: ReturnType<typeof doc>; data: Record<string, unknown> }
+  > = [];
 
   for (const docSnap of existingSnap.docs) {
     const data = docSnap.data();
     if (data.status === "pending" && !desiredIds.has(docSnap.id)) {
-      batch.delete(docSnap.ref);
+      ops.push({ kind: "delete", ref: docSnap.ref });
     }
   }
 
   for (const item of desired) {
     const ref = doc(notificationSchedulesCol(uid), item.id);
-    // Keep already-sent schedules untouched so we never duplicate a notification
-    const existing = existingSnap.docs.find((d) => d.id === item.id);
-    if (existing && existing.data().status === "sent") continue;
-    batch.set(ref, stripUndefined({ ...item }), { merge: true });
+    const existingData = existingMap.get(item.id);
+    // Keep non-pending schedules (sent, failed, cancelled, skipped, processing) untouched
+    if (existingData && existingData.status !== "pending") continue;
+
+    const payload = existingData
+      ? stripUndefined({
+          ...item,
+          createdAt: existingData.createdAt || item.createdAt,
+          retryCount: existingData.retryCount ?? item.retryCount,
+        })
+      : stripUndefined({ ...item });
+
+    ops.push({ kind: "set", ref, data: payload });
   }
 
-  await batch.commit();
+  for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    for (const op of ops.slice(i, i + BATCH_LIMIT)) {
+      if (op.kind === "delete") {
+        batch.delete(op.ref);
+      } else {
+        batch.set(op.ref, op.data, { merge: true });
+      }
+    }
+    await batch.commit();
+  }
 }
 
 export async function cancelSubscriptionSchedules(
@@ -174,11 +200,12 @@ export async function cancelSubscriptionSchedules(
   const snap = await getDocs(q);
   if (snap.empty) return;
 
-  const batch = writeBatch(db);
-  for (const docSnap of snap.docs) {
-    if (docSnap.data().status === "pending") {
+  const pendingDocs = snap.docs.filter((docSnap) => docSnap.data().status === "pending");
+  for (let i = 0; i < pendingDocs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    for (const docSnap of pendingDocs.slice(i, i + BATCH_LIMIT)) {
       batch.delete(docSnap.ref);
     }
+    await batch.commit();
   }
-  await batch.commit();
 }

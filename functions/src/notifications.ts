@@ -12,8 +12,35 @@ export interface ScheduleRecord {
   scheduledFor: string;
   amount?: number;
   currency?: string;
-  status: "pending" | "sent" | "cancelled" | "failed";
+  status: "pending" | "processing" | "sent" | "cancelled" | "failed" | "skipped";
   retryCount?: number;
+}
+
+function getLocalDateAndTime(timezone: string, now: Date): { localDate: string; localTime: string } {
+  let tz = timezone || "UTC";
+  try {
+    // Validate timezone name
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+  } catch {
+    tz = "UTC";
+  }
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value || "00";
+  const hour = get("hour") === "24" ? "00" : get("hour");
+  return {
+    localDate: `${get("year")}-${get("month")}-${get("day")}`,
+    localTime: `${hour}:${get("minute")}`,
+  };
 }
 
 function buildMessageText(schedule: ScheduleRecord): { title: string; body: string } {
@@ -49,25 +76,75 @@ export async function deliverReminderForUser(
 ): Promise<"sent" | "skipped" | "failed"> {
   const logId = `${schedule.id}`;
   const logRef = db.doc(`users/${schedule.userId}/notificationLogs/${logId}`);
+  const claimNowIso = new Date().toISOString();
 
-  // Idempotency check: never send duplicate notifications
-  const existingLog = await logRef.get();
-  if (existingLog.exists) {
-    await scheduleRef.update({
-      status: "sent",
-      updatedAt: new Date().toISOString(),
+  // Atomically claim the schedule and check idempotency so concurrent sweeps
+  // cannot send duplicate notifications.
+  const claimResult = await db.runTransaction(async (tx) => {
+    const [existingLog, currentSchedule] = await Promise.all([
+      tx.get(logRef),
+      tx.get(scheduleRef),
+    ]);
+
+    if (existingLog.exists) {
+      tx.update(scheduleRef, {
+        status: "sent",
+        updatedAt: claimNowIso,
+      });
+      return "already_sent" as const;
+    }
+
+    if (!currentSchedule.exists || currentSchedule.data()?.status !== "pending") {
+      return "not_pending" as const;
+    }
+
+    tx.update(scheduleRef, {
+      status: "processing",
+      updatedAt: claimNowIso,
     });
+    return "claimed" as const;
+  });
+
+  if (claimResult !== "claimed") {
     return "skipped";
   }
 
-  // Respect user's global notification preferences
+  // Respect user's global notification preferences and timezone
   const prefsSnap = await db.doc(`users/${schedule.userId}/notificationSettings/preferences`).get();
   if (prefsSnap.exists) {
     const prefs = prefsSnap.data() || {};
-    if (prefs.enabled === false) return "skipped";
-    if (schedule.eventType === "renewal" && prefs.renewalReminders === false) return "skipped";
-    if (schedule.eventType === "expiry" && prefs.expiryReminders === false) return "skipped";
-    if (schedule.eventType === "trial_end" && prefs.trialReminders === false) return "skipped";
+    const disabled =
+      prefs.enabled === false ||
+      (schedule.eventType === "renewal" && prefs.renewalReminders === false) ||
+      (schedule.eventType === "expiry" && prefs.expiryReminders === false) ||
+      (schedule.eventType === "trial_end" && prefs.trialReminders === false);
+
+    if (disabled) {
+      await scheduleRef.update({
+        status: "skipped",
+        updatedAt: new Date().toISOString(),
+      });
+      return "skipped";
+    }
+
+    const userTimezone = typeof prefs.timezone === "string" ? prefs.timezone : "UTC";
+    const preferredTime =
+      typeof prefs.preferredTime === "string" && /^\d{2}:\d{2}$/.test(prefs.preferredTime)
+        ? prefs.preferredTime
+        : "09:00";
+    const { localDate, localTime } = getLocalDateAndTime(userTimezone, new Date());
+
+    // Defer delivery until the user's local scheduled date and preferred time
+    if (
+      localDate < schedule.scheduledFor ||
+      (localDate === schedule.scheduledFor && localTime < preferredTime)
+    ) {
+      await scheduleRef.update({
+        status: "pending",
+        updatedAt: new Date().toISOString(),
+      });
+      return "skipped";
+    }
   }
 
   // Verify the subscription is still active
@@ -95,6 +172,10 @@ export async function deliverReminderForUser(
   }
 
   if (tokens.length === 0) {
+    await scheduleRef.update({
+      status: "skipped",
+      updatedAt: new Date().toISOString(),
+    });
     return "skipped";
   }
 
@@ -133,23 +214,35 @@ export async function deliverReminderForUser(
     await Promise.all(cleanupPromises);
 
     const nowIso = new Date().toISOString();
-    await logRef.set({
-      id: logId,
-      userId: schedule.userId,
-      subscriptionId: schedule.subscriptionId,
-      eventType: schedule.eventType,
-      eventDate: schedule.eventDate,
-      successCount: response.successCount,
-      failureCount: response.failureCount,
-      sentAt: nowIso,
-    });
+    if (response.successCount > 0) {
+      await logRef.set({
+        id: logId,
+        userId: schedule.userId,
+        subscriptionId: schedule.subscriptionId,
+        eventType: schedule.eventType,
+        eventDate: schedule.eventDate,
+        successCount: response.successCount,
+        failureCount: response.failureCount,
+        sentAt: nowIso,
+      });
 
+      await scheduleRef.update({
+        status: "sent",
+        updatedAt: nowIso,
+      });
+
+      return "sent";
+    }
+
+    // Do not write notificationLogs when 0 messages succeeded so retries are not blocked
+    const retries = (schedule.retryCount || 0) + 1;
     await scheduleRef.update({
-      status: response.successCount > 0 ? "sent" : "failed",
+      retryCount: retries,
+      status: retries >= 3 ? "failed" : "pending",
       updatedAt: nowIso,
     });
 
-    return response.successCount > 0 ? "sent" : "failed";
+    return "failed";
   } catch (err) {
     logger.error("FCM delivery failed", { scheduleId: schedule.id, err });
     const retries = (schedule.retryCount || 0) + 1;
