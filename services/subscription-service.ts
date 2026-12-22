@@ -121,26 +121,36 @@ export async function deleteSubscription(uid: string, subscriptionId: string): P
   await cancelSubscriptionSchedules(uid, subscriptionId).catch(() => undefined);
 }
 
+const BATCH_LIMIT = 450;
+
 export async function batchSaveSubscriptions(uid: string, subs: Subscription[]): Promise<void> {
   const db = requireDb();
-  const batch = writeBatch(db);
   const now = new Date().toISOString();
 
-  for (const sub of subs) {
-    const payload = stripUndefined({
-      ...sub,
-      userId: uid,
-      createdAt: sub.createdAt || now,
-      updatedAt: now,
-    });
-    batch.set(
-      subscriptionDoc(uid, sub.id),
-      { ...payload, updatedAtServer: serverTimestamp() },
-      { merge: true }
-    );
+  for (let i = 0; i < subs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    for (const sub of subs.slice(i, i + BATCH_LIMIT)) {
+      const payload = stripUndefined({
+        ...sub,
+        userId: uid,
+        createdAt: sub.createdAt || now,
+        updatedAt: now,
+      });
+      batch.set(
+        subscriptionDoc(uid, sub.id),
+        { ...payload, updatedAtServer: serverTimestamp() },
+        { merge: true }
+      );
+    }
+    await batch.commit();
   }
 
-  await batch.commit();
+  // Best-effort idempotent reminder schedule sync for batch-saved / imported subs
+  await Promise.allSettled(
+    subs.map((sub) =>
+      syncSubscriptionSchedules(uid, { ...sub, userId: uid, updatedAt: now })
+    )
+  );
 }
 
 export async function removeDemoSubscriptions(uid: string): Promise<number> {
@@ -149,11 +159,13 @@ export async function removeDemoSubscriptions(uid: string): Promise<number> {
   const demoDocs = snap.docs.filter((d) => Boolean(d.data().isDemo) || d.id.startsWith("demo-"));
   if (!demoDocs.length) return 0;
 
-  const batch = writeBatch(db);
-  for (const docSnap of demoDocs) {
-    batch.delete(docSnap.ref);
+  for (let i = 0; i < demoDocs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    for (const docSnap of demoDocs.slice(i, i + BATCH_LIMIT)) {
+      batch.delete(docSnap.ref);
+    }
+    await batch.commit();
   }
-  await batch.commit();
   return demoDocs.length;
 }
 
@@ -161,9 +173,12 @@ export async function clearAllSubscriptions(uid: string): Promise<void> {
   const db = requireDb();
   const snap = await getDocs(subscriptionsCol(uid));
   if (snap.empty) return;
-  const batch = writeBatch(db);
-  for (const docSnap of snap.docs) {
-    batch.delete(docSnap.ref);
+
+  for (let i = 0; i < snap.docs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    for (const docSnap of snap.docs.slice(i, i + BATCH_LIMIT)) {
+      batch.delete(docSnap.ref);
+    }
+    await batch.commit();
   }
-  await batch.commit();
 }

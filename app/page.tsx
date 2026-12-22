@@ -184,11 +184,11 @@ export default function HomePage() {
                 : `${dueThisMonth.renewalCount} subscription renewals this month`}
             </span>
 
-            {dueThisMonth.paidThisMonth > 0 && (
-              <span className="hero-paid-badge">
-                {formatMoney(dueThisMonth.paidThisMonth, displayCurrency)} marked paid
+            {dueThisMonth.paidByCurrency.map((entry) => (
+              <span key={entry.currency} className="hero-paid-badge">
+                {formatMoney(entry.total, entry.currency)} marked paid
               </span>
-            )}
+            ))}
           </div>
 
           {dueThisMonth.byCurrency.length > 1 && (
