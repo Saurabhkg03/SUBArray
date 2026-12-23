@@ -12,6 +12,7 @@ import {
   CloudOff,
   Home,
   LayoutGrid,
+  LogIn,
   Plus,
   RefreshCw,
   Settings,
@@ -49,15 +50,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useApp();
   const [collapsed, setCollapsed] = useState(false);
 
+  const isLoggedIn = Boolean(user && !user.isAnonymous);
   const activeCount = subscriptions.filter((s) => s.status === "active").length;
   const displayName =
     user?.displayName ||
     profileSettings.displayName ||
-    (user?.isAnonymous ? "Guest" : user?.email?.split("@")[0] || "Personal");
-  const subLabel = user?.isAnonymous
-    ? "Anonymous space"
-    : user?.email || "Synced space";
-  const initials = getInitials(displayName === "Guest" ? "SU" : displayName);
+    (isLoggedIn ? user?.email?.split("@")[0] || "Account" : "Log in");
+  const subLabel = isLoggedIn ? user?.email || "Signed in" : "Sync across devices";
+  const initials = getInitials(isLoggedIn ? displayName : "SU");
 
   const isAuthPage = pathname === "/login";
   if (isAuthPage) {
@@ -156,12 +156,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </Link>
 
-          <Link href={user?.isAnonymous ? "/login" : "/settings"} className="sidebar-profile">
-            <div className="avatar">{user?.isAnonymous ? <User size={15} /> : initials}</div>
+          <Link href={isLoggedIn ? "/settings" : "/login"} className="sidebar-profile">
+            <div className="avatar">{isLoggedIn ? initials : <User size={15} />}</div>
             {!collapsed && (
               <div className="sidebar-profile-copy">
                 <strong>{displayName}</strong>
-                <span>{user?.isAnonymous ? "Link account" : subLabel}</span>
+                <span>{subLabel}</span>
               </div>
             )}
           </Link>
@@ -184,13 +184,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="topbar-status">
-            {syncState === "offline" && (
+            {!isLoggedIn && (
+              <Link href="/login" className="topbar-login-btn">
+                <LogIn size={14} />
+                <span>Log in</span>
+              </Link>
+            )}
+            {isLoggedIn && syncState === "offline" && (
               <span className="sync-pill sync-offline" title="Offline changes will sync when back online">
                 <CloudOff size={13} />
                 <span>Offline</span>
               </span>
             )}
-            {syncState === "syncing" && (
+            {isLoggedIn && syncState === "syncing" && (
               <span className="sync-pill sync-syncing">
                 <RefreshCw size={13} className="spin" />
                 <span>Syncing</span>

@@ -11,7 +11,7 @@ import type {
   UserProfileSettings,
 } from "@/types/subscription";
 import { initAppCheckIfConfigured, isFirebaseConfigured } from "@/lib/firebase/config";
-import { ensureAnonymousUser, subscribeToAuth } from "@/lib/firebase/auth";
+import { subscribeToAuth } from "@/lib/firebase/auth";
 import { listenForegroundMessages } from "@/lib/firebase/messaging";
 import {
   batchSaveSubscriptions,
@@ -40,7 +40,7 @@ import { buildDemoSubscriptions } from "@/data/services-catalogue";
 import { advanceByCycle, formatDateISO, todayISO } from "@/lib/calculations/dates";
 import { ToastStack, type ToastMessage } from "@/components/ui/ToastStack";
 
-export type SyncState = "setup" | "connecting" | "synced" | "syncing" | "offline" | "error";
+export type SyncState = "setup" | "signed_out" | "connecting" | "synced" | "syncing" | "offline" | "error";
 
 interface AppContextValue {
   user: User | null;
@@ -177,7 +177,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => cleanup?.();
   }, [toast]);
 
-  // Firebase Auth initialization with automatic anonymous sign-in
+  // Firebase Auth listener — standard sign-in/sign-out flow (no forced anonymous guest session)
   useEffect(() => {
     if (!isFirebaseConfigured) {
       setSyncState("setup");
@@ -186,39 +186,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    let isMounted = true;
-    const unsub = subscribeToAuth(async (currentUser) => {
-      if (!isMounted) return;
+    const unsub = subscribeToAuth((currentUser) => {
       if (currentUser) {
         setUser(currentUser);
         setAuthReady(true);
         return;
       }
-      try {
-        const anon = await ensureAnonymousUser();
-        if (isMounted) {
-          setUser(anon);
-          setAuthReady(true);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setUser(null);
-          setAuthReady(true);
-          setSyncState(navigator.onLine ? "error" : "offline");
-          setLoadingSubscriptions(false);
-          const msg = err instanceof Error ? err.message : "";
-          if (msg.includes("admin-restricted-operation") || msg.includes("operation-not-allowed")) {
-            toast("Enable Anonymous Sign-in in Firebase Console (Authentication → Sign-in method)", "info");
-          }
-        }
-      }
+
+      // Signed out: clear remote user state and wait for explicit sign-in
+      setUser(null);
+      setSubscriptions([]);
+      setHasPendingWrites(false);
+      setDashboardPrefs(DEFAULT_DASHBOARD_PREFS);
+      setNotificationPrefs(DEFAULT_NOTIFICATION_PREFS);
+      setProfileSettings((prev) => ({
+        ...DEFAULT_PROFILE_SETTINGS,
+        theme: prev.theme,
+        homeBackground: prev.homeBackground,
+      }));
+      setSyncState(navigator.onLine ? "signed_out" : "offline");
+      setLoadingSubscriptions(false);
+      setAuthReady(true);
     });
 
     return () => {
-      isMounted = false;
       unsub();
     };
-  }, [toast]);
+  }, []);
 
   // Firestore real-time subscriptions keyed to the active user UID
   useEffect(() => {
@@ -274,16 +268,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!isFirebaseConfigured) return;
     if (!isOnline) {
       setSyncState("offline");
-    } else if (syncState === "offline" && user) {
-      setSyncState(hasPendingWrites ? "syncing" : "synced");
+    } else if (syncState === "offline") {
+      setSyncState(user ? (hasPendingWrites ? "syncing" : "synced") : "signed_out");
     }
   }, [isOnline, hasPendingWrites, syncState, user]);
 
   const requireUid = useCallback(() => {
     if (user?.uid) return user.uid;
-    throw new Error(
-      "No Firebase session yet. Enable Anonymous Auth in Firebase Console or sign in via /login."
-    );
+    throw new Error("Please sign in first to save your subscriptions.");
   }, [user]);
 
   const saveSub = useCallback(

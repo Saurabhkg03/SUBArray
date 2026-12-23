@@ -409,16 +409,24 @@ export default function HomePage() {
             </p>
           </div>
           <div className="welcome-actions">
-            <Link href="/subscriptions/new" className="btn btn-primary btn-sm">
-              <Plus size={16} /> Add subscription
-            </Link>
-            <button
-              className="btn btn-outline btn-sm"
-              onClick={handleLoadDemo}
-              disabled={loadingDemo}
-            >
-              {loadingDemo ? "Loading..." : "Load sample data"}
-            </button>
+            {!user || user.isAnonymous ? (
+              <Link href="/login" className="btn btn-primary btn-sm">
+                Log in to sync
+              </Link>
+            ) : (
+              <>
+                <Link href="/subscriptions/new" className="btn btn-primary btn-sm">
+                  <Plus size={16} /> Add subscription
+                </Link>
+                <button
+                  className="btn btn-outline btn-sm"
+                  onClick={handleLoadDemo}
+                  disabled={loadingDemo}
+                >
+                  {loadingDemo ? "Loading..." : "Load sample data"}
+                </button>
+              </>
+            )}
           </div>
         </motion.div>
       )}

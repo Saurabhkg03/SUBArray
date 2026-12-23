@@ -58,10 +58,15 @@ export default function SettingsPage() {
     (s) => s.isDemo || s.id.startsWith("demo-")
   ).length;
 
+  const isLoggedIn = Boolean(user && !user.isAnonymous);
   const displayName =
     user?.displayName ||
     profileSettings.displayName ||
-    (user?.isAnonymous ? "Guest Account" : user?.email?.split("@")[0] || "Subarray User");
+    (isLoggedIn
+      ? user?.email?.split("@")[0] || "Subarray User"
+      : user?.isAnonymous
+      ? "Guest Session"
+      : "Not signed in");
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -131,6 +136,8 @@ export default function SettingsPage() {
             ? "Synced"
             : syncState === "syncing"
             ? "Syncing..."
+            : syncState === "signed_out"
+            ? "Not signed in"
             : syncState === "offline"
             ? "Offline cache"
             : syncState === "setup"
@@ -148,36 +155,39 @@ export default function SettingsPage() {
             <div className="settings-card">
               <div className="account-header-row">
                 <div className="avatar lg">
-                  {user?.isAnonymous ? <User size={18} /> : getInitials(displayName)}
+                  {isLoggedIn ? getInitials(displayName) : <User size={18} />}
                 </div>
                 <div className="account-header-copy">
                   <strong>{displayName}</strong>
-                  <span>{user?.email || getAuthProviderLabel(user)}</span>
+                  <span>{isLoggedIn ? user?.email || getAuthProviderLabel(user) : "Sign in to sync your data"}</span>
                 </div>
               </div>
 
-              {!user ? (
-                <Link href="/login" className="setting-row">
-                  <div className="setting-icon">
-                    <User size={16} />
-                  </div>
-                  <div className="setting-copy">
-                    <strong>Sign in or create account</strong>
-                    <span>Sync your subscriptions across devices</span>
-                  </div>
-                  <ChevronRight size={16} className="muted-icon" />
-                </Link>
-              ) : user.isAnonymous ? (
-                <Link href="/login" className="setting-row">
-                  <div className="setting-icon">
-                    <Sparkles size={16} />
-                  </div>
-                  <div className="setting-copy">
-                    <strong>Link permanent account</strong>
-                    <span>Save your {subscriptions.length} subscriptions across devices</span>
-                  </div>
-                  <ChevronRight size={16} className="muted-icon" />
-                </Link>
+              {!isLoggedIn ? (
+                <>
+                  <Link href="/login" className="setting-row">
+                    <div className="setting-icon">
+                      <User size={16} />
+                    </div>
+                    <div className="setting-copy">
+                      <strong>Log in or sign up</strong>
+                      <span>Sync your subscriptions across devices</span>
+                    </div>
+                    <ChevronRight size={16} className="muted-icon" />
+                  </Link>
+                  {user?.isAnonymous && (
+                    <button className="setting-row" onClick={handleSignOut}>
+                      <div className="setting-icon">
+                        <LogOut size={16} />
+                      </div>
+                      <div className="setting-copy">
+                        <strong>Sign out of guest session</strong>
+                        <span>Return to a clean signed-out state</span>
+                      </div>
+                      <ChevronRight size={16} className="muted-icon" />
+                    </button>
+                  )}
+                </>
               ) : (
                 <button className="setting-row" onClick={handleSignOut}>
                   <div className="setting-icon">
