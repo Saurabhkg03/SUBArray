@@ -47,8 +47,13 @@ service cloud.firestore {
 
       match /notificationSchedules/{scheduleId} {
         allow read: if owns(uid);
-        allow create, update: if owns(uid)
+        allow create: if owns(uid)
           && request.resource.data.userId == uid
+          && request.resource.data.status == 'pending';
+        allow update: if owns(uid)
+          && resource.data.userId == uid
+          && request.resource.data.userId == uid
+          && resource.data.status == 'pending'
           && request.resource.data.status == 'pending';
         allow delete: if owns(uid);
       }

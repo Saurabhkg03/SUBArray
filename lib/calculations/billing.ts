@@ -121,21 +121,22 @@ export function calculateDueInMonth(
   renewalCount: number;
   renewingSubs: Subscription[];
   paidThisMonth: number;
+  paidByCurrency: { currency: string; total: number }[];
 } {
   const start = startOfMonth(targetMonth);
   const end = endOfMonth(targetMonth);
   const byCurrencyMap = new Map<string, number>();
+  const paidByCurrencyMap = new Map<string, number>();
   const renewingSubs: Subscription[] = [];
   let renewalCount = 0;
-  let paidThisMonth = 0;
 
   for (const sub of subs) {
     if (sub.status !== "active") continue;
     if (sub.isFreeTrial) continue;
 
-    // Count already marked paid this month separately for clarity
+    // Count already marked paid this month grouped by currency
     if (sub.lastPaidDate && isSameMonthYear(sub.lastPaidDate.slice(0, 10), targetMonth)) {
-      paidThisMonth += sub.price;
+      paidByCurrencyMap.set(sub.currency, (paidByCurrencyMap.get(sub.currency) || 0) + sub.price);
     }
 
     const events = generateSubscriptionEvents(sub, start, end).filter((e) => e.type === "renewal");
@@ -153,12 +154,18 @@ export function calculateDueInMonth(
     total,
   }));
 
+  const paidByCurrency = Array.from(paidByCurrencyMap.entries()).map(([currency, total]) => ({
+    currency,
+    total,
+  }));
+
   return {
     total: byCurrency[0]?.total ?? 0,
     byCurrency,
     renewalCount,
     renewingSubs,
-    paidThisMonth,
+    paidThisMonth: paidByCurrency[0]?.total ?? 0,
+    paidByCurrency,
   };
 }
 

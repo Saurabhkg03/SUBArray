@@ -31,8 +31,11 @@ export const cleanupSubscriptionSchedules = onDocumentDeleted(
       .get();
 
     if (snap.empty) return;
-    const batch = db.batch();
-    snap.docs.forEach((doc) => batch.delete(doc.ref));
-    await batch.commit();
+    const BATCH_LIMIT = 450;
+    for (let i = 0; i < snap.docs.length; i += BATCH_LIMIT) {
+      const batch = db.batch();
+      snap.docs.slice(i, i + BATCH_LIMIT).forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+    }
   }
 );

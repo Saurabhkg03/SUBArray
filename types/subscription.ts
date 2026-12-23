@@ -115,7 +115,7 @@ export interface NotificationSchedule {
   scheduledFor: string; // yyyy-MM-dd
   amount?: number;
   currency?: string;
-  status: "pending" | "sent" | "cancelled" | "failed";
+  status: "pending" | "processing" | "sent" | "cancelled" | "failed" | "skipped";
   retryCount?: number;
   createdAt: string;
   updatedAt: string;
