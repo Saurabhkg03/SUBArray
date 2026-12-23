@@ -98,6 +98,7 @@ export function groupTotalsByCurrency(
   const totals = new Map<string, number>();
 
   for (const sub of active) {
+    if (sub.isFreeTrial) continue;
     const val = mode === "year" ? annualizedCost(sub) : monthlyEquivalentCost(sub);
     totals.set(sub.currency, (totals.get(sub.currency) || 0) + val);
   }
@@ -130,6 +131,7 @@ export function calculateDueInMonth(
 
   for (const sub of subs) {
     if (sub.status !== "active") continue;
+    if (sub.isFreeTrial) continue;
 
     // Count already marked paid this month separately for clarity
     if (sub.lastPaidDate && isSameMonthYear(sub.lastPaidDate.slice(0, 10), targetMonth)) {

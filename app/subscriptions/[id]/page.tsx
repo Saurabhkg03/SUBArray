@@ -120,7 +120,12 @@ export default function SubscriptionDetailPage({
           size="xl"
         />
         <div className="detail-hero-copy">
-          <span className={`status-pill status-${sub.status}`}>{sub.status}</span>
+          <div className="detail-badge-row">
+            <span className={`status-pill status-${sub.status}`}>{sub.status}</span>
+            {sub.isFreeTrial && (
+              <span className="status-pill status-trial">Free trial</span>
+            )}
+          </div>
           <h1>{sub.name}</h1>
           <p>
             {sub.planName ? `${sub.planName} · ` : ""}
@@ -129,11 +134,32 @@ export default function SubscriptionDetailPage({
         </div>
       </motion.div>
 
+      {/* Priority Pinned Note Card */}
+      {sub.notes && (
+        <motion.div
+          className="detail-note-card"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <span className="card-eyebrow">NOTE</span>
+          <p>{sub.notes}</p>
+        </motion.div>
+      )}
+
       <div className="detail-stat-pair">
         <div className="detail-stat-box">
           <span className="card-eyebrow">PRICE</span>
-          <strong>{formatMoney(sub.price, sub.currency)}</strong>
-          <small>{cycleLabel(sub.billingCycle, sub.customBillingDays)}</small>
+          <strong>
+            {sub.isFreeTrial ? "Free" : formatMoney(sub.price, sub.currency)}
+          </strong>
+          <small>
+            {sub.isFreeTrial
+              ? `${formatMoney(sub.price, sub.currency)} after trial · ${cycleLabel(
+                  sub.billingCycle,
+                  sub.customBillingDays
+                )}`
+              : cycleLabel(sub.billingCycle, sub.customBillingDays)}
+          </small>
         </div>
         <div className="detail-stat-box">
           <span className="card-eyebrow">
@@ -236,7 +262,6 @@ export default function SubscriptionDetailPage({
         )}
         {sub.description && <InfoRow label="Description" value={sub.description} />}
         {sub.tags.length > 0 && <InfoRow label="Tags" value={sub.tags.join(", ")} />}
-        {sub.notes && <InfoRow label="Notes" value={sub.notes} />}
       </div>
 
       {/* Recorded Renewal & Payment History */}

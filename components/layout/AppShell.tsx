@@ -70,12 +70,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="sidebar" aria-label="Primary navigation">
         <div className="sidebar-brand-row">
           <Link href="/" className="brand-link">
-            <div className="brand-mark">S</div>
+            <img
+              src="/icons/icon-192.svg"
+              alt="Subarray"
+              className="brand-logo-img"
+            />
             {!collapsed && (
-              <>
+              <span className="brand-wordmark-wrap">
                 <span className="brand-wordmark">subarray</span>
                 <span className="brand-pill-dot" aria-hidden="true" />
-              </>
+              </span>
             )}
           </Link>
           <button
@@ -168,8 +172,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="main-area">
         <header className="topbar">
           <Link href="/" className="mobile-brand">
-            <div className="brand-mark">S</div>
-            <span>subarray</span>
+            <img
+              src="/icons/icon-192.svg"
+              alt="Subarray"
+              className="brand-logo-img"
+            />
+            <span className="brand-wordmark-wrap">
+              <span>subarray</span>
+              <span className="brand-pill-dot" aria-hidden="true" />
+            </span>
           </Link>
 
           <div className="topbar-status">

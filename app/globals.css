@@ -228,6 +228,20 @@ html.theme-dark[data-bg="subtle"] .app-shell {
   flex-shrink: 0;
 }
 
+.brand-logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-wordmark-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
 .brand-wordmark {
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -237,9 +251,8 @@ html.theme-dark[data-bg="subtle"] .app-shell {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ok);
-  margin-top: 8px;
-  margin-left: -6px;
+  background: var(--brand);
+  flex-shrink: 0;
 }
 
 .collapse-btn {
@@ -1443,6 +1456,39 @@ html.theme-light .service-logo-icon-img {
 .status-expired {
   background: var(--surface-3);
   color: var(--text-muted);
+}
+
+.status-trial {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
+.detail-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.detail-note-card {
+  background: radial-gradient(circle at 95% 0%, var(--amber-bg) 0%, transparent 50%),
+    var(--surface);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 20px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.detail-note-card .card-eyebrow {
+  color: var(--amber);
+}
+
+.detail-note-card p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
 }
 
 /* List View Table */

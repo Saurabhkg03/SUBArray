@@ -345,8 +345,16 @@ export default function SubscriptionsPage() {
                   <Link href={`/subscriptions/${sub.id}`} className="sub-card-body">
                     <h3 className="sub-card-name">{sub.name}</h3>
                     <div className="sub-card-price">
-                      {formatMoney(sub.price, sub.currency)}
-                      <span>/{cycleShortLabel(sub.billingCycle, sub.customBillingDays)}</span>
+                      {sub.isFreeTrial ? (
+                        <>
+                          Free <span>/ trial</span>
+                        </>
+                      ) : (
+                        <>
+                          {formatMoney(sub.price, sub.currency)}
+                          <span>/{cycleShortLabel(sub.billingCycle, sub.customBillingDays)}</span>
+                        </>
+                      )}
                     </div>
 
                     <div className="sub-card-footer">

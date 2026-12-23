@@ -125,8 +125,15 @@ export default function LoginPage() {
         transition={{ duration: 0.28 }}
       >
         <div className="auth-brand">
-          <div className="brand-mark">S</div>
-          <span>subarray</span>
+          <img
+            src="/icons/icon-192.svg"
+            alt="Subarray"
+            className="brand-logo-img"
+          />
+          <span className="brand-wordmark-wrap">
+            <span>subarray</span>
+            <span className="brand-pill-dot" aria-hidden="true" />
+          </span>
         </div>
 
         <h1>{isLinking ? "Save your space" : mode === "signup" ? "Create account" : "Welcome back"}</h1>
